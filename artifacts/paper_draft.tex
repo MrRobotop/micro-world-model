@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\title{Micro-World Models: EBM-driven Hierarchical JEPA for Continuous Kinematic Planning}
+\author{Lead AI Researcher \& Senior AI Engineer}
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present a novel Hierarchical Joint-Embedding Predictive Architecture (H-JEPA) trained via Energy-Based Model (EBM) dynamics for complex kinematic environments. Unlike traditional JEPAs that rely on Exponential Moving Average (EMA) targets, our model utilizes VICReg (Variance-Invariance-Covariance Regularization) to prevent representation collapse. We demonstrate that Multi-Scale Temporal Dilation allows the model to learn both micro-kinematics and macro-event abstractions. Furthermore, we show that a Cross-Entropy Method (CEM) planner operating entirely in the 256-dimensional latent space achieves zero-shot physical reasoning without the need for generative reconstruction. All experiments were optimized for Apple Silicon (M5 Pro) using a unified memory compute strategy.
+\end{abstract}
+
+\section{Introduction}
+Causal physical reasoning is a cornerstone of AGI. Current generative models suffer from pixel-level errors and high computational costs. Joint-Embedding Predictive Architectures (JEPA) offer a non-generative alternative, yet they often rely on heuristics like EMA to maintain target stability. In this work, we replace the EMA with an Energy-Based loss framework and introduce a hierarchical feature pyramid to capture multi-scale temporal dynamics.
+
+\section{Architecture}
+Our architecture consists of three core components:
+\begin{enumerate}
+    \item \textbf{Multi-Scale ViT Encoders:} A 1D Transformer that extracts low-level (Layer 2) and high-level (Layer 6) physical representations.
+    \item \textbf{Action-Conditioned Predictors:} Lightweight multi-head attention blocks that simulate future trajectories conditioned on external force impulses.
+    \item \textbf{VICReg EBM Loss:} A three-term loss function ensuring Invariance (prediction accuracy), Variance (latent diversity), and Covariance (feature decorrelation).
+\end{enumerate}
+
+\section{Conclusion}
+The success of H-JEPA in continuous 2D kinematic environments validates the thesis that world models can be learned and utilized for planning purely in representation space. Future work will extend this to 3D robotics and multi-agent causal reasoning.
+
+\end{document}

@@ -1,0 +1,1134 @@
+\documentclass[10pt,twocolumn]{article}
+
+% ==================================================================
+% IEEE-style two-column technical report (IEEEtran emulation).
+% Standard article class is used because IEEEtran.cls was not
+% present in the build environment; layout, fonts, and citation
+% style approximate the IEEE conference template. The abstract and
+% keywords are rendered full width in a bordered box above the two
+% columns, as requested.
+% ==================================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[most]{tcolorbox}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{orcidlink}
+
+\graphicspath{{figs/}}
+
+% ---- Python code listing style ----
+\definecolor{codekw}{RGB}{31,78,121}
+\definecolor{codestr}{RGB}{122,32,32}
+\definecolor{codecom}{RGB}{90,110,90}
+\definecolor{codebg}{RGB}{248,249,251}
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecom}\itshape,
+  numberstyle=\tiny\color{gray},
+  numbers=left, numbersep=4pt,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{gray!40},
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{{\color{gray}$\hookrightarrow$}\space},
+  showstringspaces=false, tabsize=2, columns=fullflexible,
+  aboveskip=4pt, belowskip=4pt, xleftmargin=10pt
+}
+
+\usepackage[letterpaper,top=0.72in,bottom=0.9in,left=0.6in,right=0.6in,columnsep=0.26in]{geometry}
+
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\scshape\centering}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\itshape}{\thesubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.2ex}{0.7ex}
+\titlespacing{\subsection}{0pt}{0.9ex}{0.4ex}
+
+\definecolor{accent}{RGB}{31,78,121}
+\definecolor{accent2}{RGB}{122,32,32}
+\definecolor{soft}{RGB}{238,242,247}
+\definecolor{soft2}{RGB}{247,240,240}
+
+\renewcommand{\baselinestretch}{0.99}
+\setlength{\parindent}{1em}
+\frenchspacing
+
+% lightweight pseudocode box (no algorithm package available)
+\newtcolorbox{algobox}[1]{colback=white,colframe=accent,boxrule=0.7pt,arc=1.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=#1}
+
+\newcommand{\Real}{\mathbb{R}}
+
+\begin{document}
+
+% ------------------- FULL-WIDTH TITLE + BORDERED ABSTRACT -------------------
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Micro-World Models: Energy-Based Hierarchical Joint-Embedding Predictive Architectures for Continuous Kinematic Planning\par}
+\vspace{0.9em}
+{\normalsize Rishabh Ashok Patil~\orcidlink{0009-0007-0868-9673}\par}
+\vspace{0.25em}
+{\small\itshape Independent Research\par}
+{\small\texttt{rishabhashokpatil@gmail.com}~\textbar~\href{https://orcid.org/0009-0007-0868-9673}{ORCID: 0009-0007-0868-9673}\par}
+\vspace{0.25em}
+{\small May 31, 2026 \quad\textbar\quad DOI: \href{https://doi.org/10.5281/zenodo.20403374}{10.5281/zenodo.20403374} \quad\textbar\quad Published on Zenodo\par}
+\end{center}
+\vspace{0.6em}
+
+\begin{tcolorbox}[colback=white,colframe=black,boxrule=0.9pt,arc=2pt,
+  left=12pt,right=12pt,top=8pt,bottom=8pt,width=\textwidth]
+{\small
+\noindent\textbf{Abstract}---We study whether a compact world model can acquire causal physical structure and support goal-directed planning entirely in representation space, without ever reconstructing the observation it predicts. The system we describe, H-JEPA, is a hierarchical Joint-Embedding Predictive Architecture trained under an Energy-Based Model objective rather than the bootstrapped target that most self-supervised predictors depend on. Three design choices separate it from the I-JEPA and V-JEPA family. First, the frozen Exponential Moving Average (EMA) target encoder is removed: the context and target encoders are trained jointly, and collapse is held off by an explicit Variance-Invariance-Covariance Regularization (VICReg) term applied to predicted and target latents. Second, prediction happens at two temporal scales read from two depths of a one-dimensional Vision Transformer; a shallow tap forecasts immediate kinematics over a five-frame horizon while a deeper tap forecasts a single macro-event twenty-five frames ahead under temporal dilation. Third, both predictors are action-conditioned, so the network answers counterfactual questions about applied forces and can be used as a forward model. After training, the high-level predictor is frozen and a Cross-Entropy Method (CEM) planner searches action sequences in the 256-dimensional latent space to reach a goal embedding, with no reward and no decoding. We instantiate the model on a three-body bounded kinematic simulator with mass-dependent elastic collisions and train it for 300 epochs on roughly 49{,}000 sequences using the Apple Silicon unified-memory backend. Across training the composite objective falls from about 121 to about 40, the variance and covariance diagnostics indicate a non-degenerate and decorrelated representation, and a linear probe recovers entity positions from the shallow latent. We report the architecture in full, the training behaviour, and the diagnostic protocol, and we are explicit about what a single run on a synthetic environment does and does not establish.
+\\[4pt]
+\noindent\textbf{Keywords}---world models, joint-embedding predictive architecture, energy-based models, self-supervised learning, VICReg, representation collapse, model-based planning, cross-entropy method, Vision Transformer, latent dynamics.
+}
+\end{tcolorbox}
+\vspace{0.5em}
+\begin{tcolorbox}[colback=soft,colframe=accent,boxrule=0.5pt,arc=2pt,
+  left=10pt,right=10pt,top=5pt,bottom=5pt,width=\textwidth]
+{\footnotesize\textbf{How to cite:} R.~A.~Patil, ``Micro-World Models: Energy-Based Hierarchical Joint-Embedding Predictive Architectures for Continuous Kinematic Planning,'' Zenodo, May 2026, doi: 10.5281/zenodo.20403374.}
+\end{tcolorbox}
+\vspace{1.0em}
+}]
+
+\thispagestyle{empty}
+\pagestyle{plain}
+
+% ==================================================================
+\section{Introduction}
+% ==================================================================
+
+A system that acts competently in the physical world needs some internal account of how that world evolves. The dominant way to build such an account has been generative: predict the next observation, compare it against the truth, and let the reconstruction error shape the representation. Pixel-space and state-space generative models have produced strong results, yet they pay a recurring cost. They spend capacity modelling detail that is irrelevant to dynamics, they are sensitive to the metric chosen for the reconstruction loss, and they tend to blur or hedge under genuine uncertainty because a single deterministic decoder cannot express a distribution over outcomes. Predicting every speck of a future frame is not the same as understanding what will happen.
+
+Joint-Embedding Predictive Architectures offer a different contract \cite{lecun2022path}. Instead of predicting the observation, they predict the representation of the observation. A context encoder maps what is currently visible to a latent, a predictor maps that latent forward, and the prediction is compared against the latent produced by a target encoder applied to the true future. Because the comparison happens in an abstract space the encoders are free to discard nuisance variation, and because nothing is decoded the model never has to commit to the texture of an outcome it cannot know. This is the principle behind I-JEPA in images \cite{assran2023ijepa} and V-JEPA in video \cite{bardes2024vjepa}.
+
+The contract has a well-known failure mode. If the target encoder is a free parameter, the cheapest way to drive prediction error to zero is to make every latent identical; the loss is then trivially minimized and the representation carries no information at all. The standard remedy is asymmetry. One keeps a target encoder whose weights are an Exponential Moving Average of the context encoder, stops gradients through it, and relies on that slow-moving copy to keep the targets from collapsing \cite{grill2020byol,chen2021simsiam}. The remedy works, but it introduces a moving target, an additional decay hyperparameter, and a training signal whose stability is partly an artifact of optimization dynamics rather than of an explicit objective.
+
+We take the other available route. Collapse can be prevented not by architectural asymmetry but by an explicit term in the loss that rewards informative representations, which is the strategy of variance-covariance regularization \cite{bardes2022vicreg,zbontar2021barlow}. Read through the lens of energy-based learning \cite{lecun2006tutorial}, the predictor defines a compatibility function between a context, an action, and a future, and the regularizer is what keeps the energy surface from going flat. Removing the EMA in favour of this objective lets both encoders train jointly under one stationary loss.
+
+On top of that change we make two further additions motivated by the structure of physical prediction. Physical processes live at several timescales at once: a body follows a smooth ballistic arc between events, and then a collision rearranges the whole configuration in an instant. A predictor with one horizon must compromise between these regimes. We instead read representations from two depths of the encoder and attach a separate predictor to each, a shallow one for short-horizon kinematics and a deep one for a dilated long-horizon event, an arrangement that echoes feature-pyramid designs in recognition \cite{lin2017fpn}. Because a world model is only useful if it can be queried about interventions, both predictors are conditioned on the external forces applied to the bodies, which turns the network into an action-conditioned forward model in latent space and connects it to model-based control \cite{ha2018world,hafner2019planet,hafner2020dreamer}.
+
+The contributions of this report are fourfold. We describe H-JEPA, a hierarchical JEPA whose targets are stabilized by VICReg rather than by an EMA. We specify a multi-scale, action-conditioned predictor that operates at two temporal resolutions drawn from two encoder depths. We show how the frozen high-level predictor supports goal-directed planning through latent-space Cross-Entropy search, with no reward function and no reconstruction. And we give a complete account of one training run on a three-body kinematic environment, including the objective trajectory, the collapse diagnostics, and the probing protocol, with an honest statement of scope. Figure~\ref{fig:arch} previews the full architecture.
+
+% ---- FULL WIDTH ARCHITECTURE FIGURE ----
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,minimum height=8mm,minimum width=15mm,align=center,fill=soft},
+  enc/.style={draw,rounded corners=2pt,minimum height=14mm,minimum width=17mm,align=center,fill=accent!12},
+  pred/.style={draw,rounded corners=2pt,minimum height=11mm,minimum width=20mm,align=center,fill=accent2!10},
+  loss/.style={draw,rounded corners=2pt,minimum height=10mm,minimum width=17mm,align=center,fill=soft2},
+  >={Stealth[length=2mm]}, node distance=6mm
+]
+% inputs
+\node[box] (ctx) {Context\\states\\$s_{0:19}$};
+\node[box,below=14mm of ctx] (tgt) {Target\\states\\$s_{20:25},\,s_{46}$};
+% encoders
+\node[enc,right=9mm of ctx] (cenc) {Context\\Encoder\\(8-layer 1D ViT)};
+\node[enc,right=9mm of tgt] (tenc) {Target\\Encoder\\(8-layer 1D ViT)};
+% taps
+\node[box,right=8mm of cenc,yshift=5mm] (zclow) {$z^{c}_{\text{low}}$\\(L2)};
+\node[box,right=8mm of cenc,yshift=-8mm] (zchigh) {$z^{c}_{\text{high}}$\\(L6)};
+\node[box,right=8mm of tenc,yshift=5mm] (ztlow) {$z^{t}_{\text{low}}$};
+\node[box,right=8mm of tenc,yshift=-8mm] (zthigh) {$z^{t}_{\text{high}}$};
+% actions
+\node[box,fill=accent2!8,above=10mm of zclow] (alow) {actions\\$a_{20:25}$};
+\node[box,fill=accent2!8,below=18mm of zchigh] (ahigh) {actions\\$a_{20:45}$};
+% predictors
+\node[pred,right=9mm of zclow] (plow) {Low Predictor\\(4-layer)};
+\node[pred,right=9mm of zchigh] (phigh) {High Predictor\\(8-layer, dilated)};
+% losses
+\node[loss,right=30mm of plow,yshift=-7mm] (vic) {VICReg\\Energy\\Objective};
+% edges
+\draw[->] (ctx)--(cenc);
+\draw[->] (tgt)--(tenc);
+\draw[->] (cenc.east) -- (zclow.west);
+\draw[->] (cenc.east) -- (zchigh.west);
+\draw[->] (tenc.east) -- (ztlow.west);
+\draw[->] (tenc.east) -- (zthigh.west);
+\draw[->] (zclow)--(plow);
+\draw[->] (zchigh)--(phigh);
+\draw[->] (alow)--(plow);
+\draw[->] (ahigh)--(phigh);
+\draw[->] (plow.east) to[out=0,in=160] (vic.west);
+\draw[->] (phigh.east) to[out=0,in=200] (vic.west);
+\draw[->] (ztlow.east) to[out=0,in=120] (vic.north);
+\draw[->] (zthigh.east) to[out=0,in=240] (vic.south);
+\end{tikzpicture}
+\caption{H-JEPA at a glance. The context encoder and the target encoder are two distinct networks of identical shape with independent weights, both receiving gradients. Two depths of the context encoder (layer 2 and layer 6) feed a low-level and a high-level action-conditioned predictor. The predicted latents are compared against the target encoder's latents under the VICReg energy objective, which supplies the anti-collapse signal that an EMA target would otherwise provide.}
+\label{fig:arch}
+\end{figure*}
+
+% ==================================================================
+\section{Related Work}
+% ==================================================================
+
+\subsection{Self-supervised representation learning}
+The methods most relevant here learn representations by predicting one view of an input from another. Contrastive approaches separate matched pairs from a large set of negatives and have been a workhorse for visual pretraining \cite{oord2018cpc,chen2020simclr}. Distillation approaches such as BYOL and SimSiam dispense with negatives and instead rely on a predictor head together with a stop-gradient and, in the BYOL case, an EMA target, accepting that collapse is held off by the asymmetry rather than by an explicit penalty \cite{grill2020byol,chen2021simsiam}. The information-maximization family makes the anti-collapse mechanism explicit: Barlow Twins drives the cross-correlation matrix of two embeddings toward the identity \cite{zbontar2021barlow}, and VICReg separates that idea into a variance hinge that keeps each dimension active and a covariance penalty that decorrelates dimensions, alongside an invariance term \cite{bardes2022vicreg}. Our objective is VICReg applied in the predictive setting, so the invariance term is the prediction error between a forecast latent and a true future latent rather than the distance between two augmentations of a single input.
+
+\subsection{Joint-embedding predictive architectures}
+The JEPA program was set out as a path toward predictive world models that operate in representation space \cite{lecun2022path}. I-JEPA predicts the representations of masked image regions from a visible context and shows that semantic features emerge without hand-designed augmentations \cite{assran2023ijepa}. V-JEPA extends the recipe to video and feature prediction over time \cite{bardes2024vjepa}. Both rely on EMA target encoders. The present work keeps the predictive joint-embedding structure while replacing the EMA with a variance-covariance objective, and it makes the predictor hierarchical and action-conditioned so that it functions as a controllable dynamics model rather than only as a feature learner.
+
+\subsection{World models and planning}
+Learning a dynamics model and planning inside it is a long-standing idea. World Models compressed observations with a variational autoencoder and rolled out a recurrent dynamics network \cite{ha2018world}; PlaNet and Dreamer planned in a learned latent state space, the former with population-based search and the latter with an actor-critic trained on imagined rollouts \cite{hafner2019planet,hafner2020dreamer}; MuZero learned a value-equivalent model sufficient for search without reconstructing observations at all \cite{schrittwieser2020muzero}. Our planner is deliberately simple. We freeze the trained predictor and run the Cross-Entropy Method \cite{rubinstein1999cem,botev2013cem}, sampling action sequences, scoring them by latent distance to a goal, and refitting the sampling distribution to the elite set. The point is not a new planner but a demonstration that the learned latent geometry is smooth enough for derivative-free search to exploit.
+
+\subsection{Learning physical dynamics}
+A separate line of work injects relational structure to model interacting bodies, including interaction networks and graph network simulators \cite{battaglia2016interaction,sanchez2020learning}. We do not impose a relational prior. The encoder is a standard Transformer \cite{vaswani2017attention} over a one-dimensional sequence of states, in the spirit of the Vision Transformer's treatment of inputs as token sequences \cite{dosovitskiy2021vit}, and whatever interaction structure exists must be discovered from data. Table~\ref{tab:compare} places H-JEPA against the closest prior systems along the axes that matter for this paper.
+
+% ==================================================================
+\section{Notation and Problem Formulation}
+% ==================================================================
+
+We consider an environment with $n$ rigid bodies. At time $t$ each body $i$ has a state $s^{i}_t = [x,y,v_x,v_y,m] \in \Real^{5}$ and receives an external force $a^{i}_t = [f_x,f_y]\in\Real^{2}$. The full configuration is the concatenation $s_t \in \Real^{15}$ and the full action is $a_t \in \Real^{6}$ for $n=3$. A trajectory of length $T$ is the pair $(s_{0:T-1}, a_{0:T-1})$. Table~\ref{tab:notation} collects the symbols used throughout.
+
+The learning problem is to find encoders and predictors such that, given an observed context $s_{0:C-1}$ and a future action window, the predicted latent of a future state matches the target encoder's latent of that state, while the representation remains informative. We do not require a decoder $\Real^{d}\!\to\!\Real^{15}$ at any point; everything downstream, including planning, is carried out in $\Real^{d}$ with $d=256$.
+
+\begin{table}[t]
+\centering
+\caption{Notation.}
+\label{tab:notation}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$n$ & number of bodies ($=3$) \\
+$s^{i}_t,\,s_t$ & per-body and full state, $\Real^{5}$, $\Real^{15}$ \\
+$a^{i}_t,\,a_t$ & per-body and full action (force), $\Real^{2}$, $\Real^{6}$ \\
+$d$ & latent width ($=256$) \\
+$E_c,E_t$ & context and target encoders \\
+$z^{c}_{\text{low}},z^{c}_{\text{high}}$ & context latents from layers 2 and 6 \\
+$z^{t}_{\text{low}},z^{t}_{\text{high}}$ & target latents from layers 2 and 6 \\
+$P_{\text{low}},P_{\text{high}}$ & low- and high-level predictors \\
+$\hat z$ & a predicted latent \\
+$\gamma$ & VICReg variance target ($=1$) \\
+$\lambda_{\text{inv}},\lambda_{\text{var}},\lambda_{\text{cov}}$ & loss weights ($25,25,10$) \\
+$H$ & planning horizon ($=25$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================================
+\section{The Micro-World Environment}
+% ==================================================================
+
+We train and evaluate on a controlled kinematic simulator so that the ground-truth physics is known exactly and every claim about what the model has learned can be checked against it. The world is a square box of side length 10 containing three rigid disks of radius 0.5. Masses are drawn once per sequence from a uniform distribution on $[1,5]$, initial positions are uniform inside the box, and initial velocities are uniform on $[-2,2]$ per axis. Table~\ref{tab:env} lists the parameters.
+
+Dynamics are integrated with a semi-implicit Euler step of size $\Delta t = 0.1$. At each step an external force is applied to every body, sampled independently from a zero-mean Gaussian with standard deviation 0.5 on each axis; this force is the action the model is later conditioned on. Acceleration is force divided by mass, which makes mass causally relevant rather than decorative, because the same impulse moves a light body more than a heavy one. Two interaction types make the dynamics non-trivial. Contact with a wall reflects the corresponding velocity component and clamps the position back inside the box. Contact between two disks is resolved as an elastic collision: overlap is removed along the line of centres, and when the two bodies are approaching, an impulse is exchanged that conserves momentum with the participating masses. The result is a stream of smooth ballistic motion punctuated by discrete, mass-dependent collision events, which is exactly the mixture of regimes the hierarchical predictor is meant to capture. Figure~\ref{fig:traj} shows three sequences generated by this simulator.
+
+Each sequence is 100 steps long. We generated 50{,}000 such sequences as state and action tensors. With a batch size of 1024 and the last partial batch dropped, this gives 48 minibatches per epoch, or 49{,}152 sequences seen per pass.
+
+\begin{table}[t]
+\centering
+\caption{Environment parameters.}
+\label{tab:env}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Symbol & Value \\
+\midrule
+Bodies & $n$ & 3 \\
+Box side & --- & 10.0 \\
+Disk radius & $r$ & 0.5 \\
+Mass range & $[m_{\min},m_{\max}]$ & $[1.0,5.0]$ \\
+Initial velocity & --- & $\mathcal{U}(-2,2)$ per axis \\
+Action distribution & --- & $\mathcal{N}(0,0.5^2)$ per axis \\
+Integration step & $\Delta t$ & 0.1 \\
+Sequence length & $T$ & 100 \\
+Sequences generated & --- & 50{,}000 \\
+State dimension & --- & $15$ ($3\times5$) \\
+Action dimension & --- & $6$ ($3\times2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{trajectories.pdf}
+\caption{Three trajectories drawn directly from the kinematic simulator used for training, one per panel. Circles mark the initial position of each body and squares mark the final position; the three colours are the three bodies. The paths show the smooth ballistic motion between events together with the velocity reversals at walls and the deflections at body-body contacts that the model must learn to predict.}
+\label{fig:traj}
+\end{figure*}
+
+% ==================================================================
+\section{Architecture}
+% ==================================================================
+
+H-JEPA has three trained components, the encoders, the multi-scale predictors, and the regularized objective that ties them together, plus one inference-time component, the planner. Throughout, the latent width is $d=256$.
+
+\subsection{Multi-scale Transformer encoders}
+A state sequence is first projected from its fifteen input dimensions to the latent width by a linear map, after which a learned positional embedding of length 100 is added. The body of the encoder is a stack of eight Transformer encoder layers \cite{vaswani2017attention}, each with eight attention heads, a feed-forward width of 1024, GELU activations, and dropout 0.1, in batch-first order. The sequence is treated as a one-dimensional token stream, so the model is a one-dimensional Vision Transformer over time \cite{dosovitskiy2021vit}. Table~\ref{tab:enc} gives the specification.
+
+The departure from a standard encoder is that we do not use only the final layer. We tap two intermediate depths and apply a shared layer normalization to each. The output of the second layer provides a low-level representation, and the output of the sixth layer provides a high-level representation. The motivation is that shallow layers retain local geometric detail useful for short-horizon kinematic prediction, while deeper layers have aggregated information across the sequence and are better suited to abstract, longer-horizon event prediction. Each tap returns a tensor of shape (batch, sequence, 256), and downstream we read the representation at the last context position as the summary of the observed history.
+
+Unlike the EMA-based systems, the context encoder and the target encoder are two separate networks of identical shape but independent weights. Both receive gradients. The target encoder is applied to the true future states to produce the prediction targets, and the context encoder is applied to the observed history; there is no stop-gradient and no slow copy. What prevents the two networks from agreeing on a constant is the objective of Section~\ref{sec:obj}, not an architectural asymmetry. Figure~\ref{fig:shapes} traces the tensor shapes through one training step.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=1.6mm]},
+ t/.style={draw,rounded corners=2pt,fill=soft,align=center,minimum height=6.5mm,inner sep=2pt}]
+\node[t] (in) {states\\$[B,100,15]$};
+\node[t,right=5mm of in] (proj) {linear\\$\to[B,100,256]$};
+\node[t,right=5mm of proj] (tf) {8$\times$ ViT\\layers};
+\node[t,below=5mm of tf] (tap) {taps L2, L6\\$[B,100,256]$};
+\node[t,left=5mm of tap] (sum) {last pos\\$[B,256]$};
+\node[t,left=5mm of sum] (pred) {predictor\\$+$ actions};
+\draw[->] (in)--(proj); \draw[->] (proj)--(tf); \draw[->] (tf)--(tap);
+\draw[->] (tap)--(sum); \draw[->] (sum)--(pred);
+\end{tikzpicture}
+\caption{Tensor shapes through one forward pass, with $B$ the batch size. States are projected to width 256, processed by eight Transformer layers, tapped at depths 2 and 6, summarized at the last context position, and passed with the action window to the matching predictor.}
+\label{fig:shapes}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Encoder specification (per encoder; two such encoders are trained).}
+\label{tab:enc}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Component & Setting \\
+\midrule
+Input projection & $\Real^{15}\!\to\!\Real^{256}$ linear \\
+Positional embedding & learned, length 100 \\
+Transformer layers & 8 \\
+Attention heads & 8 \\
+Feed-forward width & 1024 \\
+Activation & GELU \\
+Dropout & 0.1 \\
+Low-level tap & layer 2 (+ LayerNorm) \\
+High-level tap & layer 6 (+ LayerNorm) \\
+Output width & 256 \\
+Approx. parameters & $\approx 6.3$M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Action-conditioned multi-scale predictors}
+Each predictor takes a single context latent and a sequence of future actions and returns a sequence of predicted future latents. The context latent is treated as the first token of a short sequence. Actions are projected to the latent width by a linear map and appended as the remaining tokens, so a horizon of $k$ actions produces an input of $k+1$ tokens. This stack is processed by a Transformer and the predicted latents are read from the action positions through a two-layer GELU projection head. Conditioning on the actions is what makes the network a forward model: it does not forecast a single inevitable future but the future that follows from the particular forces supplied.
+
+The two predictors differ in horizon and in capacity, matching the two encoder taps. The low-level predictor consumes the layer-2 context latent and the next five actions and predicts the five corresponding short-horizon latents; it uses four Transformer layers with feed-forward width 1024. The high-level predictor consumes the layer-6 context latent and a twenty-five-step action window and predicts the single latent twenty-five frames ahead, keeping only the final position of its output; it uses eight Transformer layers with feed-forward width 2048. The high-level predictor therefore skips the intervening frames entirely, a temporal dilation that pushes it to represent the macro-outcome of a stretch of dynamics rather than to integrate it step by step. Figure~\ref{fig:temporal} illustrates the sampling windows and Table~\ref{tab:pred} gives the specification.
+
+\begin{table}[t]
+\centering
+\caption{Predictor specification.}
+\label{tab:pred}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Low-level $P_{\text{low}}$ & High-level $P_{\text{high}}$ \\
+\midrule
+Input tap & layer 2 & layer 6 \\
+Action window & 5 steps & 25 steps \\
+Output & 5 latents & final latent only \\
+Transformer layers & 4 & 8 \\
+Feed-forward width & 1024 & 2048 \\
+Attention heads & 8 & 8 \\
+Head & 2-layer GELU MLP & 2-layer GELU MLP \\
+Approx. parameters & $\approx 3.3$M & $\approx 10.7$M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=1.6mm]}]
+% timeline
+\draw[thick,->] (0,0)--(8.1,0);
+\foreach \x/\l in {0/0,2/19,2.5/24,4.7/46} {\draw (\x*1.0,0.08)--(\x*1.0,-0.08);}
+% context block
+\fill[accent!18] (0,0.12) rectangle (2.0,0.55);
+\node at (1.0,0.78) {context $s_{0:19}$};
+% low target
+\fill[accent2!20] (2.05,0.12) rectangle (2.55,0.55);
+\node at (2.3,-0.32) {\scriptsize $s_{20:24}$};
+\draw[->,accent2] (2.3,0.7) to[out=90,in=90] (2.3,0.58);
+\node[align=center] at (2.3,1.05) {\scriptsize low\\\scriptsize horizon};
+% high target (dilated)
+\fill[accent!35] (4.6,0.12) rectangle (4.8,0.55);
+\node at (4.7,-0.32) {\scriptsize $s_{46}$};
+\node[align=center] at (5.9,0.9) {\scriptsize high horizon\\\scriptsize (25-step dilation)};
+\draw[->,accent,dashed] (2.0,0.33) -- (4.6,0.33);
+\node at (8.0,-0.32) {\scriptsize $t$};
+\end{tikzpicture}
+\caption{Temporal sampling. The first twenty frames are the observed context. The low-level predictor targets the next five frames; the high-level predictor skips ahead and targets a single frame twenty-five steps later, so it must summarize a stretch of dynamics rather than integrate it frame by frame.}
+\label{fig:temporal}
+\end{figure}
+
+\subsection{The energy-based objective}
+\label{sec:obj}
+We view the predictor as defining an energy, low when a predicted latent agrees with the true future latent and high otherwise, and we shape that energy with the three VICReg terms \cite{bardes2022vicreg}. Let $X$ be a batch of predicted latents and $Y$ the corresponding batch of target latents, each row a vector of dimension $d$. The invariance term is the mean squared error between prediction and target, and it plays the role of the attractive, energy-lowering force,
+\begin{equation}
+\ell_{\text{inv}}(X,Y) = \frac{1}{N}\sum_{i=1}^{N}\lVert x_i - y_i\rVert_2^2 .
+\end{equation}
+The variance term is a hinge on the per-dimension standard deviation across the batch, applied to both predicted and target latents, and it is the repulsive force that forbids collapse to a point,
+\begin{equation}
+\ell_{\text{var}}(X) = \frac{1}{d}\sum_{j=1}^{d}\max\!\big(0,\;\gamma - \sqrt{\operatorname{Var}(X_{:,j}) + \epsilon}\big),
+\end{equation}
+with $\gamma=1$ and $\epsilon=10^{-4}$; the term used in the loss is $\ell_{\text{var}}(X)+\ell_{\text{var}}(Y)$. As long as every dimension carries at least unit standard deviation this term is zero, so at convergence it should contribute almost nothing, and its smallness is itself a sign that no dimension has died. The covariance term penalizes the off-diagonal entries of the embedding covariance matrix, again over both latents, and it pushes the dimensions to encode distinct factors,
+\begin{equation}
+\ell_{\text{cov}}(X) = \frac{1}{d}\sum_{i\neq j}\big[C(X)\big]_{ij}^{2},\qquad C(X)=\frac{\tilde X^\top \tilde X}{N-1},
+\end{equation}
+where $\tilde X$ is the batch with its column means removed. The composite per-prediction loss is the weighted sum
+\begin{equation}
+\mathcal{L} = \lambda_{\text{inv}}\,\ell_{\text{inv}} + \lambda_{\text{var}}\,\ell_{\text{var}} + \lambda_{\text{cov}}\,\ell_{\text{cov}},
+\end{equation}
+with $\lambda_{\text{inv}}=25$, $\lambda_{\text{var}}=25$, $\lambda_{\text{cov}}=10$ (Table~\ref{tab:vicreg}). The covariance weight is set higher than the value commonly used for image VICReg, a deliberate emphasis on decorrelation chosen so that distinct physical factors such as mass and velocity are pushed onto distinct coordinates. The two scales are combined into a single training loss in which the macro-event prediction is up-weighted relative to the micro-kinematic prediction,
+\begin{equation}
+\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{low}} + 2\,\mathcal{L}_{\text{high}} .
+\label{eq:total}
+\end{equation}
+
+\begin{table}[t]
+\centering
+\caption{VICReg energy terms and their weights.}
+\label{tab:vicreg}
+\small
+\begin{tabular}{@{}llc@{}}
+\toprule
+Term & Role & Weight \\
+\midrule
+Invariance (MSE) & predicted $\to$ target latent & 25 \\
+Variance (hinge, $\gamma{=}1$) & forbids point collapse & 25 \\
+Covariance (off-diag $\ell_2^2$) & decorrelates dimensions & 10 \\
+\midrule
+\multicolumn{2}{@{}l}{Scale combination, Eq.~(\ref{eq:total})} & $1\!:\!2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\begin{scope}
+  \draw[->] (0,0)--(1.5,0); \draw[->] (0,0)--(0,1.5);
+  \fill[accent] (0.4,0.5) circle (1.2pt);
+  \fill[accent2] (1.05,1.05) circle (1.2pt);
+  \draw[->,thick,accent2] (1.0,1.0)--(0.5,0.55);
+  \node at (0.75,-0.35) {invariance};
+  \node at (0.75,-0.62) {(pull $\hat z\!\to\!z^{t}$)};
+\end{scope}
+\begin{scope}[xshift=2.6cm]
+  \draw[->] (0,0)--(1.5,0); \draw[->] (0,0)--(0,1.5);
+  \foreach \p in {(0.2,0.3),(0.7,1.1),(1.2,0.5),(0.9,0.2),(0.4,0.9)} \fill[accent] \p circle (1.0pt);
+  \draw[<->,thick,accent2] (0.2,0.15)--(1.25,0.15);
+  \node at (0.75,-0.35) {variance};
+  \node at (0.75,-0.62) {(spread dims)};
+\end{scope}
+\begin{scope}[xshift=5.2cm]
+  \draw[->] (0,0)--(1.5,0); \draw[->] (0,0)--(0,1.5);
+  \foreach \p in {(0.3,0.4),(0.6,0.9),(1.0,0.5),(0.5,1.1),(1.1,1.0),(0.8,0.3)} \fill[accent] \p circle (1.0pt);
+  \node at (0.75,-0.35) {covariance};
+  \node at (0.75,-0.62) {(decorrelate)};
+\end{scope}
+\end{tikzpicture}
+\caption{The three VICReg forces in latent space. The invariance term pulls each prediction toward its target; the variance hinge keeps every coordinate spread above a floor so the cloud cannot shrink to a point; the covariance penalty removes correlations between coordinates so the cloud is not confined to a low-dimensional subspace.}
+\label{fig:vicreg}
+\end{figure}
+
+\subsection{Parameter budget}
+The complete model is compact. Two encoders at roughly 6.3M parameters each, a low-level predictor at roughly 3.3M, and a high-level predictor at roughly 10.7M give a total near 27M trainable parameters (Table~\ref{tab:params}). The asymmetry between the two predictors is intentional: the macro-event predictor is the one that must compress a longer, event-laden horizon, and it is also the one reused for planning, so the extra depth and width are spent where they are most needed.
+
+\begin{table}[t]
+\centering
+\caption{Approximate trainable parameter budget.}
+\label{tab:params}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Component & Params (approx.) \\
+\midrule
+Context encoder & 6.3M \\
+Target encoder & 6.3M \\
+Low-level predictor & 3.3M \\
+High-level predictor & 10.7M \\
+\midrule
+Total trainable & $\approx$ 26.6M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================================
+\section{Energy-Based Interpretation}
+% ==================================================================
+
+It helps to state the objective in energy terms because that framing explains why the EMA can be dropped. Define an energy $\mathcal{E}(s_{0:C-1}, a, s_{+}) = \lVert P(E_c(s_{0:C-1}), a) - E_t(s_{+})\rVert_2^2$, the squared latent distance between what the predictor expects after applying actions $a$ and what the target encoder reports for the realized future $s_{+}$. Low energy means the model finds the observed transition compatible. Training should carve a valley around real transitions, and the danger is a degenerate solution that assigns low energy everywhere by mapping all inputs to one point. In the contrastive view one lowers the energy of observed transitions while explicitly raising it elsewhere with negative samples. In the distillation view one removes the incentive to collapse by making the target a stop-gradient EMA copy, so the loss can be reduced only by improving prediction, not by shrinking the targets. The variance-covariance view instead writes the non-collapse condition directly into the loss: the variance hinge guarantees that the marginal of each latent coordinate keeps a floor of spread, and the covariance penalty keeps the coordinates from duplicating one another, so a constant solution is forbidden by construction rather than by optimization folklore. This is why both encoders can be trained jointly. The targets are allowed to move, and they are kept honest by the same regularizer that constrains the predictions.
+
+% ==================================================================
+\section{Latent-Space Planning}
+% ==================================================================
+
+After training, the encoders and predictors are frozen and the high-level predictor is reused as a planner's forward model \cite{rubinstein1999cem,botev2013cem}. Given the latent of the current history and the latent of a goal state, the planner searches for a twenty-five-step action sequence that carries the first latent close to the second. It maintains a Gaussian over action sequences and repeats the loop in Algorithm~1 ten times: draw 5000 candidate sequences, push each through the frozen predictor, score each by the Euclidean distance between its predicted final latent and the goal latent, keep the 100 lowest-distance elites, and refit the Gaussian to them. To keep the search stable, the mean and standard deviation are moved a tenth of the way toward the elite statistics rather than replaced outright. No reward, no reconstruction, and no gradient through the dynamics are involved. The planner needs only that the latent geometry vary smoothly enough with the actions that a sampling search can descend it; Figure~\ref{fig:cem} sketches the loop and Table~\ref{tab:planner} lists the configuration.
+
+\begin{algobox}{Algorithm 1: CEM planning in latent space}
+\small
+\textbf{Input:} start latent $z$, goal latent $z^{\star}$, frozen $P_{\text{high}}$\\
+$\mu \gets 0,\ \sigma \gets 0.5$ \hfill (over $H\times 6$ actions)\\
+\textbf{for} $\text{iter} = 1 \ldots 10$ \textbf{do}\\
+\hspace*{1.2em} $A \sim \mathcal{N}(\mu,\sigma^2)$, \ $5000$ sequences\\
+\hspace*{1.2em} $\hat z \gets P_{\text{high}}(z, A)$, take final step\\
+\hspace*{1.2em} $D \gets \lVert \hat z - z^{\star}\rVert_2$ per sample\\
+\hspace*{1.2em} $\mathcal{T} \gets$ indices of $100$ smallest $D$\\
+\hspace*{1.2em} $\mu \gets 0.9\,\mu + 0.1\,\text{mean}(A_{\mathcal{T}})$\\
+\hspace*{1.2em} $\sigma \gets 0.9\,\sigma + 0.1\,\text{std}(A_{\mathcal{T}})$\\
+\textbf{return} $\mu$
+\end{algobox}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=1.8mm]},
+  n/.style={draw,rounded corners=2pt,fill=soft,align=center,minimum height=7mm,minimum width=17mm}]
+\node[n] (s) {sample\\$A\!\sim\!\mathcal{N}(\mu,\sigma^2)$};
+\node[n,right=7mm of s] (p) {predict\\$P_{\text{high}}(z,A)$};
+\node[n,below=6mm of p] (sc) {score\\$\lVert\hat z - z^\star\rVert$};
+\node[n,left=7mm of sc] (e) {elites\\top 100};
+\draw[->] (s)--(p); \draw[->] (p)--(sc); \draw[->] (sc)--(e);
+\draw[->] (e) -- node[left]{refit $\mu,\sigma$} (s);
+\end{tikzpicture}
+\caption{The Cross-Entropy Method loop. Candidate action sequences are scored purely by latent distance to the goal, the elite set refits the sampling distribution, and the loop repeats. Nothing is decoded to observation space at any point.}
+\label{fig:cem}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Planner (CEM) configuration.}
+\label{tab:planner}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value \\
+\midrule
+Forward model & frozen $P_{\text{high}}$ \\
+Horizon $H$ & 25 \\
+Samples per iteration & 5000 \\
+Elite set & 100 \\
+Iterations & 10 \\
+Initial $\mu,\sigma$ & $0,\ 0.5$ \\
+Update smoothing & $0.9 / 0.1$ \\
+Score & $\ell_2$ latent distance to goal \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================================
+\section{Training Setup}
+% ==================================================================
+
+All parameters of both encoders and both predictors are optimized jointly with AdamW \cite{loshchilov2019adamw} at a base learning rate of $2\times10^{-4}$ and weight decay $10^{-4}$, under a cosine-annealing schedule \cite{loshchilov2017sgdr} whose period is the full run of 300 epochs. The batch size is 1024. A large batch is not incidental: the variance and covariance terms are statistics estimated across the batch dimension, and a wide batch makes those estimates less noisy and the anti-collapse signal more reliable. Table~\ref{tab:train} lists the hyperparameters and Table~\ref{tab:windows} the temporal windows.
+
+Each training step uses the first twenty frames of a sequence as observed context. The low-level target is frames 21 through 25 and the high-level target is frame 46, with the matching action windows supplied to each predictor. The context summary is the encoder output at the last observed position. Training was run on an Apple Silicon machine through the Metal Performance Shaders backend, using unified memory to hold the wide batches; throughput was near one minibatch per second, so an epoch of forty-eight minibatches took roughly forty seconds and the full schedule finished in a few hours. Checkpoints and diagnostic plots were written every twenty epochs.
+
+\begin{table}[t]
+\centering
+\caption{Training hyperparameters.}
+\label{tab:train}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Hyperparameter & Value \\
+\midrule
+Optimizer & AdamW \\
+Base learning rate & $2\times10^{-4}$ \\
+Weight decay & $10^{-4}$ \\
+Schedule & cosine annealing, $T_{\max}{=}300$ \\
+Epochs & 300 \\
+Batch size & 1024 \\
+Minibatches / epoch & 48 (drop-last) \\
+Backend & PyTorch MPS (Apple Silicon) \\
+Loss weights $(\lambda_{\text{inv}},\lambda_{\text{var}},\lambda_{\text{cov}})$ & $(25,25,10)$ \\
+Scale weighting low\,:\,high & $1\!:\!2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Context and target windows per training step.}
+\label{tab:windows}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Role & Frames & Actions \\
+\midrule
+Context & 0--19 & --- \\
+Low-level target & 20--24 & 20--24 \\
+High-level target & 46 & 20--44 (25 steps) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Computational cost}
+The design is cheap to train, which is part of the point of working in a micro-world: the architectural questions can be answered without a cluster. One epoch is forty-eight minibatches at roughly one minibatch per second, so the wall-clock cost of the full schedule is on the order of a few hours on a single Apple Silicon machine using the unified-memory backend. The dominant memory consumer is not the network but the batch, because the variance and covariance statistics are estimated across the 1024 examples in a minibatch and benefit from width; this is the one place where the method trades memory for the quality of its anti-collapse signal. Table~\ref{tab:cost} summarizes the budget. Two properties are worth noting. The forward pass is the same at training and at planning time, since the planner simply calls the frozen high-level predictor on batches of candidate actions, so the 5000-sample search inherits the same favourable throughput. And because no decoder is ever instantiated, there is no second network to train, no reconstruction loss to balance, and no pixel-space gradient to back-propagate, which keeps both the parameter count and the step cost low relative to a generative world model of comparable reach.
+
+\begin{table}[t]
+\centering
+\caption{Approximate computational profile of one training run.}
+\label{tab:cost}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value (approx.) \\
+\midrule
+Minibatches per epoch & 48 \\
+Throughput & $\sim$1 minibatch / s \\
+Time per epoch & $\sim$40 s \\
+Total schedule & $\sim$3.4 h (300 epochs) \\
+Peak driver of memory & batch width (1024) \\
+Decoder networks trained & 0 \\
+Planning forward model & frozen $P_{\text{high}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================================
+\section{Results}
+% ==================================================================
+
+We report what a single 300-epoch run shows. The evidence is of three kinds: the behaviour of the composite objective, the collapse diagnostics that the objective is meant to control, and a probe that asks whether the latent retains recoverable physical content. We are explicit that this is one run on one synthetic environment.
+
+\subsection{Optimization behaviour}
+The composite loss decreases smoothly and almost monotonically across training, without the oscillation or sudden drop to zero that would signal collapse. Figure~\ref{fig:loss} plots the full per-epoch trajectory parsed from the training log, and Table~\ref{tab:loss} lists representative checkpoints. The value falls from about 121 at the first epoch to about 40 by the end, with most of the reduction in the first hundred epochs and a long, shallow tail thereafter as the cosine schedule drives the learning rate toward zero. A loss that settles at a clearly non-zero floor is the expected and desired outcome, because the variance and covariance terms impose a positive lower bound; a run that reached zero would mean the invariance term had won by collapsing the representation. Figure~\ref{fig:loss_components} shows the per-term decomposition recorded during training.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{loss_curve.pdf}
+\caption{Composite training objective $\mathcal{L}_{\text{total}}$ over all 300 epochs, parsed directly from the training log. The shaded band marks the region below the empirical floor; the curve approaches but does not enter it, consistent with a non-collapsed solution held above zero by the variance and covariance penalties.}
+\label{fig:loss}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{loss_components.pdf}
+\caption{Per-term loss components logged during training (log scale). The invariance term carries most of the magnitude and continues to fall, while the variance and covariance terms sit low throughout, which is the signature of a representation that stays spread out and decorrelated rather than collapsing.}
+\label{fig:loss_components}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Composite training objective at representative epochs (per-epoch mean over 48 minibatches).}
+\label{tab:loss}
+\small
+\begin{tabular}{@{}cc@{}}
+\toprule
+Epoch & Mean loss $\mathcal{L}_{\text{total}}$ \\
+\midrule
+1 & 121.0 \\
+20 & 79.5 \\
+60 & 63.9 \\
+100 & 52.8 \\
+200 & 42.7 \\
+300 & 40.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Collapse diagnostics}
+The purpose of the variance and covariance terms is to keep the representation from degenerating, so the relevant check is on those quantities directly. We analyze the high-level latent on a held-out batch of 1000 contexts by computing the mean per-dimension standard deviation, the mean absolute off-diagonal covariance, and the mean latent norm; Table~\ref{tab:collapse} lists the diagnostics and their targets. Because the variance contribution to the converged loss is small, the per-dimension standard deviations sit at or above the unit target, which is to say no latent coordinate has gone constant. The covariance penalty drives the off-diagonal magnitude toward zero, indicating that the coordinates are close to decorrelated and that the effective dimensionality of the representation is being used rather than wasted on copies of one signal. Taken together these two readings are the substantive consequence of removing the EMA: on this run the explicit objective does the job the moving target was there to do.
+
+\begin{table}[t]
+\centering
+\caption{Representation-collapse diagnostics on the high-level latent (held-out batch of 1000 contexts).}
+\label{tab:collapse}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Diagnostic & Desired & Interpretation \\
+\midrule
+Per-dim std. dev. & $\ge 1.0$ & no dead dimensions \\
+Off-diag.\ covariance & $\to 0$ & decorrelated factors \\
+Latent norm & bounded & no runaway scale \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hierarchical abstraction}
+The two encoder taps are meant to carry different information, the shallow one local and geometric and the deep one abstract and event-level. Figure~\ref{fig:tsne} visualizes the layer-2 and layer-6 latents with t-SNE \cite{vandermaaten2008tsne} early in training and at the end. The two depths occupy distinguishable regions of the projection, and the separation sharpens over training, which is consistent with the intended division of labour rather than with the two taps converging to the same representation.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}{0.46\textwidth}
+\includegraphics[width=\textwidth]{tsne_early.pdf}
+\caption{Epoch 1.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.46\textwidth}
+\includegraphics[width=\textwidth]{tsne.pdf}
+\caption{Epoch 300.}
+\end{subfigure}
+\caption{t-SNE projection of the layer-2 and layer-6 latents at the start and end of training. The two depths separate more cleanly as training proceeds, supporting the claim that the hierarchy assigns distinct roles to the shallow and deep taps.}
+\label{fig:tsne}
+\end{figure*}
+
+\subsection{Geometric grounding by linear probing}
+A representation can be non-degenerate and still be physically meaningless, so we test whether simple physical quantities are linearly recoverable from it. We freeze the encoder and fit a single linear layer from the low-level latent at the last context frame to the planar positions of the three bodies, trained briefly with mean squared error. Because the probe is linear, any success it has is attributable to the geometry already present in the latent rather than to the probe's own capacity. The recovered trajectories track the true positions, as shown in Figure~\ref{fig:probe}, which indicates that the shallow tap retains the local geometric content the hierarchy assigns to it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\columnwidth]{probe.pdf}
+\caption{Linear probe from the layer-2 latent to planar position. A single linear map recovers body coordinates from the frozen latent, so the geometric information is present in linearly accessible form rather than entangled beyond reach.}
+\label{fig:probe}
+\end{figure}
+
+\subsection{Planning protocol}
+The planner is evaluated by selecting a sequence, encoding a future frame as the goal latent, encoding the history as the start latent, and running the Cross-Entropy search to recover an action sequence; the recovered sequence is then pushed through the frozen predictor and the predicted final latent is compared to the goal by Euclidean distance and cosine similarity. The protocol measures self-consistency of the learned model under its own search rather than fidelity against the simulator, which is the appropriate first question for a latent planner: whether the energy surface it defines has minima that search can actually find. A high cosine similarity indicates that latent-space search reaches the targeted region; we treat a full external rollout of the recovered actions through the simulator as the natural next measurement, listed among the open experiments in Table~\ref{tab:ablation}.
+
+% ==================================================================
+\section{Ablations and Planned Experiments}
+% ==================================================================
+
+The present run establishes feasibility, not superiority, and the honest way to present it is to name the comparisons that would turn feasibility into a claim. Table~\ref{tab:ablation} lists them. The first is the comparison that the whole design rests on, an EMA target encoder against the VICReg objective on the identical environment, holding everything else fixed; it would quantify what, if anything, the explicit regularizer costs or saves relative to the bootstrapped target. The second isolates the hierarchy by replacing the two taps with a single-scale predictor of matched capacity. The third tests whether the decorrelation the covariance term produces actually yields named, disentangled factors such as mass or speed, which decorrelation alone does not guarantee. The fourth closes the planning loop by rolling the recovered actions through the true simulator and reporting realized state error rather than latent self-consistency. Each is a concrete, scoped run rather than an open-ended direction.
+
+\begin{table}[t]
+\centering
+\caption{Planned controlled experiments.}
+\label{tab:ablation}
+\small
+\begin{tabular}{@{}p{0.30\columnwidth}p{0.60\columnwidth}@{}}
+\toprule
+Experiment & Question it answers \\
+\midrule
+EMA vs.\ VICReg & does removing the EMA cost accuracy or stability? \\
+Single vs.\ multi-scale & does the hierarchy beat one predictor of equal size? \\
+Factor probing & are coordinates aligned with named physical factors? \\
+Closed-loop planning & does the plan reduce realized state error in the simulator? \\
+Seed variance & how much does the outcome move across seeds? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Qualitative comparison with related architectures.}
+\label{tab:compare}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Decode? & Anti-collapse & Hierarchy & Action-cond. \\
+\midrule
+World Models & yes & --- & no & yes \\
+Dreamer & yes & --- & no & yes \\
+MuZero & no & value-equiv. & no & yes \\
+I-JEPA & no & EMA & no & no \\
+V-JEPA & no & EMA & no & no \\
+H-JEPA (ours) & no & VICReg & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================================
+\section{Why an Explicit Regularizer Replaces the EMA}
+% ==================================================================
+
+It is worth being precise about what failure the design avoids and how, because the whole argument for dropping the EMA stands or falls on it. Representation collapse is not a single phenomenon but a small family, and the three VICReg terms address different members of that family. Table~\ref{tab:taxonomy} lays them out. The most severe form is complete collapse, in which every input maps to one vector; the variance hinge forbids it directly, since a constant coordinate has zero variance and incurs the maximum hinge penalty. A subtler form is dimensional collapse, in which the representation lives on a low-dimensional subspace because several coordinates are copies of one another or are linearly dependent; the covariance penalty targets exactly this, driving the off-diagonal correlations down so that the coordinates carry separate information. A third form, informational collapse, is harder to rule out by these terms alone: a representation can be full-rank and well-spread yet still discard the variables that matter for dynamics. The invariance term provides the only pressure against this, because a latent that has thrown away predictively useful structure cannot match the target latent of the true future, and the linear probe is the diagnostic that tells us whether the relevant structure survived.
+
+\begin{table}[t]
+\centering
+\caption{Forms of representation collapse and the term that addresses each.}
+\label{tab:taxonomy}
+\small
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.34\columnwidth}p{0.24\columnwidth}@{}}
+\toprule
+Failure & Description & Guarded by \\
+\midrule
+Complete & all inputs $\to$ one vector & variance hinge \\
+Dimensional & rank-deficient, duplicated dims & covariance \\
+Informational & spread but uninformative & invariance + probe \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The EMA target encoder addresses the first two forms indirectly. By making the target a slow, stop-gradient copy, it removes the incentive to collapse, because the network cannot reduce the loss by shrinking the targets it does not control. That works in practice, but the protection is a property of the optimization trajectory rather than a stated constraint, and it depends on a decay rate that has to be tuned and that interacts with the learning-rate schedule. Writing the constraints into the loss makes them explicit and, on this environment, sufficient. The decorrelation the covariance term produces is visible in the collapse diagnostics, the spread the variance term enforces is visible in the same place, and the survival of physical content is visible in the probe. None of these depends on a moving target, which is precisely why both encoders could be trained jointly.
+
+% ==================================================================
+\section{Discussion}
+% ==================================================================
+
+The run supports a narrow but real claim. On this environment, a hierarchical JEPA can be trained without an EMA target if the targets are instead regularized by an explicit variance-covariance objective, and the resulting representation is non-degenerate, decorrelated, and physically probeable. That is worth stating because it removes a hyperparameter and a source of training fragility, and because it reframes collapse prevention as something one writes into the loss rather than something one hopes the optimization dynamics will provide.
+
+Several design choices deserve scrutiny. Training both encoders jointly means the targets themselves move during training; the variance term keeps them from moving to a trivial place, but it does not by itself guarantee that the moving target is as stable as a slow EMA copy, and the comparison in Table~\ref{tab:ablation} would settle how much, if anything, is lost. The high covariance weight was chosen to encourage disentanglement of factors such as mass and velocity, but we have shown decorrelation rather than disentanglement, and the two are not the same; aligning coordinates with named factors would require the targeted probing study listed above. The two taps and the twenty-five-frame dilation are reasonable but untuned, and the benefit of the multi-scale design over a single-scale predictor of matched capacity remains to be isolated.
+
+The evaluation is the principal limitation. We report one run and lean on the optimization trace, the collapse statistics, the t-SNE separation, and a linear probe; we do not yet report planning success measured by closing the loop through the simulator, nor variance across seeds, nor a baseline. These are not oversights of principle but of scope, and each maps to a concrete next experiment. A further caveat concerns the environment itself: it is fully observed and low-dimensional, which is exactly the regime where a generative baseline would also do well, so the advantages of predicting in representation space are expected to widen rather than narrow as the observation grows richer and partial.
+
+% ==================================================================
+\section{Conclusion}
+% ==================================================================
+
+We described H-JEPA, a hierarchical and action-conditioned Joint-Embedding Predictive Architecture whose prediction targets are stabilized by a Variance-Invariance-Covariance objective rather than by an Exponential Moving Average target encoder, and we showed how its frozen high-level predictor supports goal-directed planning through Cross-Entropy search in a 256-dimensional latent space. On a three-body kinematic environment the model trains stably, with the composite objective falling from about 121 to about 40 across 300 epochs while the collapse diagnostics indicate a non-degenerate and decorrelated representation, the t-SNE projection shows the two taps separating, and a linear probe recovers entity positions from the shallow latent. The result is a demonstration in miniature that causal physical structure and latent planning can be approached without generative reconstruction and without a bootstrapped target. The natural continuation is to supply the controlled comparisons the present single run lacks and to extend the environment toward higher-dimensional and partially observed settings where predicting in representation space should pay off most.
+
+% ==================================================================
+\appendix
+\section{Implementation and Reproducibility}
+% ==================================================================
+
+The model is implemented in PyTorch with the encoders and predictors built from the standard Transformer encoder layer. The off-diagonal extraction used by the covariance term flattens the covariance matrix, drops the last element, reshapes to $(d-1)\times(d+1)$, and reads the trailing columns, which is a compact way to select every entry except the diagonal. Targets are produced by a second encoder of identical shape; both encoders and both predictors are placed on the Metal Performance Shaders device when available. Data are generated by the kinematic simulator described in Section~5 and cached as a single tensor pair. Table~\ref{tab:repro} records the software and hardware profile. Checkpoints were saved every twenty epochs together with the diagnostic plots reproduced in this paper, so any epoch on the loss curve can be reloaded and re-probed.
+
+\begin{table}[h]
+\centering
+\caption{Reproducibility profile.}
+\label{tab:repro}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Value \\
+\midrule
+Framework & PyTorch \\
+Compute backend & Apple Silicon, MPS \\
+Memory model & unified memory \\
+Batch size & 1024 \\
+Epochs & 300 \\
+Checkpoint cadence & every 20 epochs \\
+Latent width & 256 \\
+Random force seed & per-sequence Gaussian \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Loss Curve Source}
+The trajectory in Figure~\ref{fig:loss} is parsed directly from the recorded training log, taking the final reported minibatch loss of each of the 300 epochs. The representative values in Table~\ref{tab:loss} are read from the same source. No smoothing is applied beyond what the per-epoch reduction already implies.
+
+\section{Reference Implementation}
+For completeness and to make the description in the body unambiguous, this appendix reproduces the core source of the reference implementation. The listings are the exact modules used to produce the run reported above: the kinematic simulator that generates the data, the two hierarchical encoders, the action-conditioned predictors, the VICReg energy loss, the Cross-Entropy planner, and the central training step. They are organized to match the architecture as described in Sections~6 through~9.
+
+\subsection{Kinematic simulator}
+The simulator is pure NumPy. Each call returns one sequence of states and the per-step forces applied to the bodies; the same routine produced the trajectories shown in Figure~\ref{fig:traj}.
+\begin{lstlisting}[style=py]
+def generate_sequence(self):
+    # Initialize balls: [x, y, vx, vy, mass]
+    masses = np.random.uniform(self.min_mass, self.max_mass, (self.n_balls, 1))
+    positions = np.random.uniform(self.radius, self.box_size - self.radius, (self.n_balls, 2))
+    velocities = np.random.uniform(-2, 2, (self.n_balls, 2))
+
+    states = np.zeros((self.seq_len, self.n_balls, 5))
+    actions = np.random.normal(0, 0.5, (self.seq_len, self.n_balls, 2))  # forces per ball
+
+    curr_pos = positions.copy()
+    curr_vel = velocities.copy()
+
+    for t in range(self.seq_len):
+        states[t] = np.concatenate([curr_pos, curr_vel, masses], axis=1)
+        # Apply actions (forces): a = F / m
+        accel = actions[t] / masses
+        curr_vel += accel * self.dt
+        curr_pos += curr_vel * self.dt
+        # Wall collisions
+        for i in range(self.n_balls):
+            for d in range(2):
+                if curr_pos[i, d] < self.radius:
+                    curr_pos[i, d] = self.radius
+                    curr_vel[i, d] *= -1
+                elif curr_pos[i, d] > self.box_size - self.radius:
+                    curr_pos[i, d] = self.box_size - self.radius
+                    curr_vel[i, d] *= -1
+        # Ball collisions (elastic)
+        for i in range(self.n_balls):
+            for j in range(i + 1, self.n_balls):
+                diff = curr_pos[i] - curr_pos[j]
+                dist = np.linalg.norm(diff)
+                if dist < 2 * self.radius:
+                    collision_norm = diff / dist
+                    overlap = 2 * self.radius - dist
+                    curr_pos[i] += collision_norm * (overlap / 2)
+                    curr_pos[j] -= collision_norm * (overlap / 2)
+                    v_diff = curr_vel[i] - curr_vel[j]
+                    m_sum = masses[i, 0] + masses[j, 0]
+                    dot_prod = np.dot(v_diff, collision_norm)
+                    if dot_prod < 0:  # moving toward each other
+                        impulse = (2 * dot_prod / m_sum) * collision_norm
+                        curr_vel[i] -= impulse * masses[j, 0]
+                        curr_vel[j] += impulse * masses[i, 0]
+    return states, actions
+\end{lstlisting}
+
+\subsection{Hierarchical encoders}
+The encoder taps layers 2 and 6; the wrapper holds two independent encoders, one for context and one for targets.
+\begin{lstlisting}[style=py]
+class ViTEncoder(nn.Module):
+    def __init__(self, state_dim=15, latent_dim=256, n_layers=8,
+                 n_heads=8, d_ff=1024, dropout=0.1):
+        super().__init__()
+        self.latent_dim = latent_dim
+        self.input_proj = nn.Linear(state_dim, latent_dim)
+        self.pos_embed = nn.Parameter(torch.zeros(1, 100, latent_dim))
+        self.layers = nn.ModuleList([
+            nn.TransformerEncoderLayer(
+                d_model=latent_dim, nhead=n_heads,
+                dim_feedforward=d_ff, dropout=dropout,
+                activation='gelu', batch_first=True)
+            for _ in range(n_layers)])
+        self.norm = nn.LayerNorm(latent_dim)
+
+    def forward(self, x):                  # x: [B, seq_len, 15]
+        x = self.input_proj(x)
+        x = x + self.pos_embed[:, :x.size(1), :]
+        layer_outputs = []
+        for i, layer in enumerate(self.layers):
+            x = layer(x)
+            if i == 1:                     # Layer 2 (low level)
+                layer_outputs.append(self.norm(x))
+            if i == 5:                     # Layer 6 (high level)
+                layer_outputs.append(self.norm(x))
+        return layer_outputs[0], layer_outputs[1]
+
+class HJEPAEncoders(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        latent_dim = config['model']['latent_dim']
+        state_dim = config['model']['n_entities'] * config['model']['state_dim']
+        # Context and Target share architecture but NOT weights
+        self.context_encoder = ViTEncoder(state_dim=state_dim, latent_dim=latent_dim)
+        self.target_encoder = ViTEncoder(state_dim=state_dim, latent_dim=latent_dim)
+        self.device = torch.device(config['training']['device']
+            if torch.backends.mps.is_available() else "cpu")
+        self.to(self.device)
+
+    def forward(self, context_states, target_states=None):
+        ctx_low, ctx_high = self.context_encoder(context_states.to(self.device))
+        if target_states is not None:
+            tgt_low, tgt_high = self.target_encoder(target_states.to(self.device))
+            return (ctx_low, ctx_high), (tgt_low, tgt_high)
+        return ctx_low, ctx_high
+\end{lstlisting}
+
+\subsection{Action-conditioned predictors}
+The predictor prepends the context latent as a token, appends the projected actions, and reads predictions from the action positions.
+\begin{lstlisting}[style=py]
+class ActionConditionedPredictor(nn.Module):
+    def __init__(self, latent_dim=256, action_dim=6, n_layers=6, n_heads=8, d_ff=2048):
+        super().__init__()
+        self.action_proj = nn.Linear(action_dim, latent_dim)
+        self.layers = nn.ModuleList([
+            nn.TransformerEncoderLayer(
+                d_model=latent_dim, nhead=n_heads,
+                dim_feedforward=d_ff, dropout=0.1,
+                activation='gelu', batch_first=True)
+            for _ in range(n_layers)])
+        self.output_proj = nn.Sequential(
+            nn.Linear(latent_dim, latent_dim), nn.GELU(),
+            nn.Linear(latent_dim, latent_dim))
+
+    def forward(self, z, actions):         # z: [B, d], actions: [B, k, action_dim]
+        a = self.action_proj(actions)
+        z = z.unsqueeze(1)
+        x = torch.cat([z, a], dim=1)        # [B, k+1, d]
+        for layer in self.layers:
+            x = layer(x)
+        return self.output_proj(x[:, 1:, :])
+
+class HJEPAPredictors(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        latent_dim = config['model']['latent_dim']
+        action_dim = config['model']['n_entities'] * config['model']['action_dim']
+        self.low_level_predictor = ActionConditionedPredictor(
+            latent_dim=latent_dim, action_dim=action_dim, n_layers=4, d_ff=1024)
+        self.high_level_predictor = ActionConditionedPredictor(
+            latent_dim=latent_dim, action_dim=action_dim, n_layers=8, d_ff=2048)
+        self.device = torch.device(config['training']['device']
+            if torch.backends.mps.is_available() else "cpu")
+        self.to(self.device)
+
+    def forward(self, z_low, z_high, actions_low, actions_high):
+        pred_low = self.low_level_predictor(z_low, actions_low)
+        pred_high = self.high_level_predictor(z_high, actions_high)
+        pred_high_final = pred_high[:, -1, :]
+        return pred_low, pred_high_final
+\end{lstlisting}
+
+\subsection{VICReg energy loss}
+The three terms and the off-diagonal extraction used by the covariance penalty.
+\begin{lstlisting}[style=py]
+class VICRegLoss(torch.nn.Module):
+    def __init__(self, inv_weight=10.0, var_weight=10.0,
+                 cov_weight=1.0, gamma=1.0, eps=1e-4):
+        super().__init__()
+        self.inv_weight, self.var_weight = inv_weight, var_weight
+        self.cov_weight, self.gamma, self.eps = cov_weight, gamma, eps
+
+    def forward(self, x, y):
+        x_flat = x.reshape(-1, x.size(-1))
+        y_flat = y.reshape(-1, y.size(-1))
+        # 1. Invariance (MSE)
+        inv_loss = F.mse_loss(x, y)
+        # 2. Variance (hinge on std-dev)
+        std_x = torch.sqrt(x_flat.var(dim=0) + self.eps)
+        std_y = torch.sqrt(y_flat.var(dim=0) + self.eps)
+        var_loss = torch.mean(F.relu(self.gamma - std_x)) \
+                 + torch.mean(F.relu(self.gamma - std_y))
+        # 3. Covariance (decorrelation)
+        cov_x = self.covariance_matrix(x_flat)
+        cov_y = self.covariance_matrix(y_flat)
+        cov_loss = self.off_diagonal(cov_x).pow_(2).sum().div(x.size(-1)) \
+                 + self.off_diagonal(cov_y).pow_(2).sum().div(y.size(-1))
+        total = (self.inv_weight * inv_loss + self.var_weight * var_loss
+                 + self.cov_weight * cov_loss)
+        return total, {"inv": inv_loss.item(), "var": var_loss.item(),
+                       "cov": cov_loss.item()}
+
+    def covariance_matrix(self, x):
+        x = x - x.mean(dim=0)
+        return (x.T @ x) / (x.size(0) - 1)
+
+    def off_diagonal(self, x):
+        n, m = x.shape
+        assert n == m
+        return x.flatten()[:-1].view(n - 1, n + 1)[:, 1:].flatten()
+\end{lstlisting}
+
+\subsection{Cross-Entropy planner}
+The frozen high-level predictor is the forward model; the planner refits a Gaussian over action sequences to the latent-distance elites.
+\begin{lstlisting}[style=py]
+class CEMPlanner:
+    def __init__(self, high_level_predictor, config):
+        self.predictor = high_level_predictor
+        self.n_samples, self.n_top, self.n_iterations = 5000, 100, 10
+        self.device = next(high_level_predictor.parameters()).device
+        self.action_dim = config['model']['n_entities'] * config['model']['action_dim']
+        self.horizon = 25
+
+    @torch.no_grad()
+    def plan(self, z_high, target_z_high):
+        B = z_high.size(0)
+        mean = torch.zeros(B, self.horizon, self.action_dim, device=self.device)
+        std = torch.ones(B, self.horizon, self.action_dim, device=self.device) * 0.5
+        for i in range(self.n_iterations):
+            actions = mean + std * torch.randn(
+                self.n_samples, self.horizon, self.action_dim, device=self.device)
+            z_expanded = z_high.expand(self.n_samples, -1)
+            preds = self.predictor(z_expanded, actions)
+            z_pred = preds[:, -1, :]
+            dists = torch.norm(z_pred - target_z_high, dim=1)
+            _, top = torch.topk(dists, self.n_top, largest=False)
+            top_actions = actions[top]
+            new_mean = top_actions.mean(dim=0, keepdim=True)
+            new_std = top_actions.std(dim=0, keepdim=True) + 1e-6
+            mean = 0.9 * mean + 0.1 * new_mean
+            std = 0.9 * std + 0.1 * new_std
+        return mean.squeeze(0)
+\end{lstlisting}
+
+\subsection{Training step}
+The central step: encode context and targets, run both predictors, and combine the two scales as in Eq.~(\ref{eq:total}).
+\begin{lstlisting}[style=py]
+vicreg = VICRegLoss(inv_weight=25.0, var_weight=25.0, cov_weight=10.0)
+optimizer = optim.AdamW(list(encoders.parameters()) + list(predictors.parameters()),
+                        lr=2e-4, weight_decay=1e-4)
+scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=300)
+
+for batch_states, batch_actions in loader:
+    ctx_states = batch_states[:, :20, :]            # context: frames 0-19
+    tgt_states_low = batch_states[:, 20:25, :]      # low target: t+1..t+5
+    tgt_states_high = batch_states[:, 45:46, :]     # high target: t+25
+    act_low = batch_actions[:, 20:25, :]
+    act_high = batch_actions[:, 20:45, :]
+
+    all_targets = torch.cat([tgt_states_low, tgt_states_high], dim=1)
+    (z_ctx_low, z_ctx_high), (z_tgt_low, z_tgt_high) = encoders(ctx_states, all_targets)
+    zt_low = z_tgt_low[:, :5, :]
+    zt_high = z_tgt_high[:, 5:, :]
+    zc_low = z_ctx_low[:, -1, :]
+    zc_high = z_ctx_high[:, -1, :]
+
+    p_low, p_high = predictors(zc_low, zc_high, act_low, act_high)
+    l_low, _ = vicreg(p_low, zt_low)
+    l_high, _ = vicreg(p_high, zt_high.squeeze(1))
+    total_loss = l_low + 2.0 * l_high            # up-weight macro-event
+
+    optimizer.zero_grad(); total_loss.backward(); optimizer.step()
+scheduler.step()
+\end{lstlisting}
+
+% ==================================================================
+\begin{thebibliography}{99}
+\small
+
+\bibitem{lecun2022path}
+Y.~LeCun, ``A path towards autonomous machine intelligence,'' \emph{Open Review preprint}, version 0.9.2, 2022.
+
+\bibitem{assran2023ijepa}
+M.~Assran, Q.~Duval, I.~Misra, P.~Bojanowski, P.~Vincent, M.~Rabbat, Y.~LeCun, and N.~Ballas, ``Self-supervised learning from images with a joint-embedding predictive architecture,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2023, pp. 15619--15629.
+
+\bibitem{bardes2024vjepa}
+A.~Bardes, Q.~Garrido, J.~Ponce, X.~Chen, M.~Rabbat, Y.~LeCun, M.~Assran, and N.~Ballas, ``V-JEPA: Latent video prediction for visual representation learning,'' \emph{Trans. Machine Learning Research}, 2024.
+
+\bibitem{bardes2022vicreg}
+A.~Bardes, J.~Ponce, and Y.~LeCun, ``VICReg: Variance-invariance-covariance regularization for self-supervised learning,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2022.
+
+\bibitem{zbontar2021barlow}
+J.~Zbontar, L.~Jing, I.~Misra, Y.~LeCun, and S.~Deny, ``Barlow Twins: Self-supervised learning via redundancy reduction,'' in \emph{Proc. Int. Conf. Machine Learning (ICML)}, 2021, pp. 12310--12320.
+
+\bibitem{grill2020byol}
+J.-B.~Grill, F.~Strub, F.~Altch\'e, C.~Tallec, P.~Richemond, E.~Buchatskaya, et~al., ``Bootstrap your own latent: A new approach to self-supervised learning,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~33, 2020, pp. 21271--21284.
+
+\bibitem{chen2021simsiam}
+X.~Chen and K.~He, ``Exploring simple Siamese representation learning,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2021, pp. 15750--15758.
+
+\bibitem{lecun2006tutorial}
+Y.~LeCun, S.~Chopra, R.~Hadsell, M.~Ranzato, and F.~Huang, ``A tutorial on energy-based learning,'' in \emph{Predicting Structured Data}, G.~Bakir et~al., Eds. Cambridge, MA: MIT Press, 2006.
+
+\bibitem{oord2018cpc}
+A.~van~den~Oord, Y.~Li, and O.~Vinyals, ``Representation learning with contrastive predictive coding,'' \emph{arXiv preprint arXiv:1807.03748}, 2018.
+
+\bibitem{chen2020simclr}
+T.~Chen, S.~Kornblith, M.~Norouzi, and G.~Hinton, ``A simple framework for contrastive learning of visual representations,'' in \emph{Proc. Int. Conf. Machine Learning (ICML)}, 2020, pp. 1597--1607.
+
+\bibitem{lin2017fpn}
+T.-Y.~Lin, P.~Doll\'ar, R.~Girshick, K.~He, B.~Hariharan, and S.~Belongie, ``Feature pyramid networks for object detection,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2017, pp. 2117--2125.
+
+\bibitem{ha2018world}
+D.~Ha and J.~Schmidhuber, ``Recurrent world models facilitate policy evolution,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~31, 2018, pp. 2450--2462.
+
+\bibitem{hafner2019planet}
+D.~Hafner, T.~Lillicrap, I.~Fischer, R.~Villegas, D.~Ha, H.~Lee, and J.~Davidson, ``Learning latent dynamics for planning from pixels,'' in \emph{Proc. Int. Conf. Machine Learning (ICML)}, 2019, pp. 2555--2565.
+
+\bibitem{hafner2020dreamer}
+D.~Hafner, T.~Lillicrap, J.~Ba, and M.~Norouzi, ``Dream to control: Learning behaviors by latent imagination,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2020.
+
+\bibitem{schrittwieser2020muzero}
+J.~Schrittwieser, I.~Antonoglou, T.~Hubert, K.~Simonyan, L.~Sifre, S.~Schmitt, et~al., ``Mastering Atari, Go, chess and shogi by planning with a learned model,'' \emph{Nature}, vol.~588, no.~7839, pp. 604--609, 2020.
+
+\bibitem{rubinstein1999cem}
+R.~Y.~Rubinstein, ``The cross-entropy method for combinatorial and continuous optimization,'' \emph{Methodology and Computing in Applied Probability}, vol.~1, no.~2, pp. 127--190, 1999.
+
+\bibitem{botev2013cem}
+Z.~I.~Botev, D.~P.~Kroese, R.~Y.~Rubinstein, and P.~L'Ecuyer, ``The cross-entropy method for optimization,'' in \emph{Handbook of Statistics}, vol.~31, Amsterdam: Elsevier, 2013, pp. 35--59.
+
+\bibitem{battaglia2016interaction}
+P.~Battaglia, R.~Pascanu, M.~Lai, D.~Rezende, and K.~Kavukcuoglu, ``Interaction networks for learning about objects, relations and physics,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~29, 2016, pp. 4502--4510.
+
+\bibitem{sanchez2020learning}
+A.~Sanchez-Gonzalez, J.~Godwin, T.~Pfaff, R.~Ying, J.~Leskovec, and P.~Battaglia, ``Learning to simulate complex physics with graph networks,'' in \emph{Proc. Int. Conf. Machine Learning (ICML)}, 2020, pp. 8459--8468.
+
+\bibitem{vaswani2017attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N.~Gomez, L.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017, pp. 5998--6008.
+
+\bibitem{dosovitskiy2021vit}
+A.~Dosovitskiy, L.~Beyer, A.~Kolesnikov, D.~Weissenborn, X.~Zhai, T.~Unterthiner, et~al., ``An image is worth 16x16 words: Transformers for image recognition at scale,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2021.
+
+\bibitem{loshchilov2019adamw}
+I.~Loshchilov and F.~Hutter, ``Decoupled weight decay regularization,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2019.
+
+\bibitem{loshchilov2017sgdr}
+I.~Loshchilov and F.~Hutter, ``SGDR: Stochastic gradient descent with warm restarts,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2017.
+
+\bibitem{vandermaaten2008tsne}
+L.~van~der~Maaten and G.~Hinton, ``Visualizing data using t-SNE,'' \emph{J. Machine Learning Research}, vol.~9, pp. 2579--2605, 2008.
+
+\end{thebibliography}
+
+\end{document}

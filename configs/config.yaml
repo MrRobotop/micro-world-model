@@ -1,0 +1,20 @@
+# H-JEPA Configuration
+model:
+  latent_dim: 256
+  d_model: 256
+  n_entities: 3
+  state_dim: 5  # [x, y, vx, vy, mass]
+  action_dim: 2 # [fx, fy] applied to each ball or global? Prompt says "external force impulses".
+  
+training:
+  batch_size: 1024
+  seq_len: 100
+  n_sequences: 50000
+  device: "mps"
+
+env:
+  box_size: 10.0
+  dt: 0.1
+  min_mass: 1.0
+  max_mass: 5.0
+  ball_radius: 0.5
